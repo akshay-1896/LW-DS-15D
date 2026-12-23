@@ -382,13 +382,17 @@ st.write("")
 # --------------------------------------------------------------------------
 # Input panel
 # --------------------------------------------------------------------------
+def use_example(example):
+    st.session_state.input_text = example
+
+
 left, right = st.columns([1, 1], gap="large")
 
 with left:
     st.markdown('<div class="panel">', unsafe_allow_html=True)
     text_input = st.text_area(
         "Sentence",
-        value=st.session_state.input_text,
+        key="input_text",
         height=140,
         placeholder="e.g. i cannot stop smiling since i heard the news",
         label_visibility="collapsed",
@@ -398,16 +402,16 @@ with left:
     chip_cols = st.columns(3)
     for i, example in enumerate(EXAMPLES):
         with chip_cols[i % 3]:
-            if st.button(example[:24] + "…", key=f"ex_{i}", use_container_width=True):
-                st.session_state.input_text = example
-                st.rerun()
+            st.button(
+                example[:24] + "…", key=f"ex_{i}", use_container_width=True,
+                on_click=use_example, args=(example,),
+            )
 
     st.write("")
     analyze = st.button("Analyze emotion", type="primary")
     st.markdown('</div>', unsafe_allow_html=True)
 
 if analyze:
-    st.session_state.input_text = text_input
     result = predict(text_input, artifacts)
     st.session_state.result = result
     if result is None:
